@@ -51,7 +51,25 @@ pub const ACTIONS: &[&str] = &[
 /// Turns a `session/get` keeps when the caller names none
 const TURNS_SHOWN: usize = 20;
 
-pub type Toast = Arc<dyn Fn(&str, &str) + Send + Sync>;
+/// A toast a plugin asked for, with everything it may set: how long it stays, a session its button brings up,
+/// the attention chime. `ToastSimple` (below) is the plain level+text shape the host's own notices use
+#[derive(Debug, Clone, Default)]
+pub struct ToastSpec {
+  pub level: String,
+  pub text: String,
+  pub open: Option<acpira_shared::sidecar::ToastOpen>,
+  pub session_id: Option<String>,
+  pub ttl_ms: Option<u64>,
+  pub sound: bool,
+}
+
+impl ToastSpec {
+  pub fn simple(level: &str, text: &str) -> Self {
+    Self { level: level.to_owned(), text: text.to_owned(), ..Default::default() }
+  }
+}
+
+pub type Toast = Arc<dyn Fn(&ToastSpec) + Send + Sync>;
 
 pub(crate) struct Api {
   manager: Weak<SessionManager>,
@@ -209,7 +227,11 @@ impl Api {
         let text = params.get("text").and_then(Value::as_str).filter(|t| !t.trim().is_empty()).ok_or_else(|| bad("`text` is needed"))?;
         let level = params.get("level").and_then(Value::as_str).filter(|l| matches!(*l, "info" | "warning" | "error")).unwrap_or("info");
         let text: String = text.chars().take(500).collect();
-        (self.toast)(level, &text);
+        let session_id = params.get("session").and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned);
+        // at most an hour: a toast forgotten on screen is worse than one that retires
+        let ttl_ms = params.get("ttlMs").and_then(Value::as_u64).map(|t| t.clamp(500, 3_600_000));
+        let sound = params.get("sound").and_then(Value::as_bool).unwrap_or(false);
+        (self.toast)(&ToastSpec { level: level.to_owned(), text, open: None, session_id, ttl_ms, sound });
         Ok(json!({}))
       }
       "ui/ask" => {

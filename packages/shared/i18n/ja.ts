@@ -408,6 +408,7 @@ export const ja = {
   'session.sendToPiece': '{name} に送る',
   'session.export.textHint': '質問と返信だけを残し、ツール呼び出しや思考は含めません',
   'session.openInEditor': 'エディタータブで開く',
+  'session.jump': 'チャットへ移動',
   'session.openInWindow': '新しいウィンドウで開く',
   'session.runLocation.local': 'このパソコン',
   'session.runLocation.localHint': 'エンジンはこのパソコンで実行し、ツールは {host} で実行します',

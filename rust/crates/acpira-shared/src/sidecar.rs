@@ -80,6 +80,15 @@ pub enum PlatformRequest {
     /// A file the notification offers to open (an "Open" button); the shell opens it only when clicked
     #[serde(skip_serializing_if = "Option::is_none")]
     open: Option<ToastOpen>,
+    /// A session the toast offers to bring up (its button); the shell navigates only when the button is clicked
+    #[serde(skip_serializing_if = "Option::is_none")]
+    session_id: Option<String>,
+    /// How long the toast stays (milliseconds); the shell's default when none
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ttl_ms: Option<u64>,
+    /// Play the attention chime with the toast (the same one `Notify` uses)
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    sound: bool,
   },
   /// A session needs the user or has settled: a chime and / or a system notification, each only when its setting is on.
   /// The shell stays quiet when its window is focused and a visible view shows the session

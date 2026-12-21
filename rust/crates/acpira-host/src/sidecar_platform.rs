@@ -451,7 +451,13 @@ impl SidecarPlatform {
 
   /// A toast with an "Open" button for `open.path`; the file opens only when the button is clicked
   pub fn toast_with(&self, level: &str, text: &str, open: Option<ToastOpen>) {
-    if !self.notify(PlatformRequest::Toast { level: level.to_owned(), text: text.to_owned(), open }) {
+    self.toast_full(level, text, open, None, None, false);
+  }
+
+  /// A toast with every option a plugin may ask for: the open-file button, a session to bring up (the button the
+  /// shell draws for it), how long it stays, and the attention chime
+  pub fn toast_full(&self, level: &str, text: &str, open: Option<ToastOpen>, session_id: Option<String>, ttl_ms: Option<u64>, sound: bool) {
+    if !self.notify(PlatformRequest::Toast { level: level.to_owned(), text: text.to_owned(), open, session_id, ttl_ms, sound }) {
       (self.stderr)(&format!("[toast:{level}] {text}"));
     }
   }

@@ -34,10 +34,14 @@ export function ShellToastItems({ open }: { open?: OpenPath }) {
   return <>{toasts.map(s => {
     const file = s.open;
     const command = s.action;
+    const go = s.sessionId;
     const act = (label: string, run: () => void, icon?: ReactNode) => ({ label, icon, onClick: () => { run(); dropShellToast(s.key); } });
     // Every follow-up is an icon, its label the tooltip
     const actions = command
       ? [act(command.label, () => postUpdate({ type: command.command }), <RotateCw strokeWidth={1.5} />)]
+      : go
+        // A plugin's waiting toast: the button the shell draws for its `sessionId` brings that session up
+        ? [act(t('session.jump'), () => vscodeApi().postMessage({ type: 'selectSession', id: go }))]
       : file && open
         ? [
             act(file.label, () => open(file.path), <ExternalLink strokeWidth={1.5} />),
@@ -45,7 +49,7 @@ export function ShellToastItems({ open }: { open?: OpenPath }) {
           ]
         : undefined;
     return (
-      <Toast key={s.key} text={s.text} ttl={s.level === 'error' || command ? ERROR_TOAST_TTL : undefined}
+      <Toast key={s.key} text={s.text} ttl={s.ttlMs ?? (s.level === 'error' || command ? ERROR_TOAST_TTL : undefined)}
         icon={s.level === 'error' ? <CircleAlert className="size-icon shrink-0 text-danger" strokeWidth={1.5} /> : <Info className="size-icon shrink-0 text-fg-3" strokeWidth={1.5} />}
         actions={actions}
         onClose={() => dropShellToast(s.key)} />

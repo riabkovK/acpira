@@ -316,7 +316,14 @@ impl HostRuntime {
     let toast_p = platform.clone();
     let plugin_toast: crate::plugins::host::ToastFn = Arc::new(move |level: &str, text: &str| toast_p.toast(level, text));
     plugins.set_toast(plugin_toast.clone());
-    let plugin_api = crate::session_manager::plugin_api::Api::new(&manager, plugin_toast, root.clone());
+    let toast_spec_p = platform.clone();
+    let plugin_api = crate::session_manager::plugin_api::Api::new(
+      &manager,
+      Arc::new(move |spec: &crate::session_manager::plugin_api::ToastSpec| {
+        toast_spec_p.toast_full(&spec.level, &spec.text, spec.open.clone(), spec.session_id.clone(), spec.ttl_ms, spec.sound)
+      }),
+      root.clone(),
+    );
     plugins.runtimes().enable(Some(plugin_api.clone().handler()));
     // A commit here tells the other engines at once; theirs reach this one the same way (the poll below otherwise)
     let bus = Arc::downgrade(&manager);

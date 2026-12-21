@@ -127,16 +127,31 @@ impl App {
 
   /// A toast lands in the page used last; with no window open it becomes a system notification
   pub fn toast(&self, level: &str, text: &str, open: Option<ToastOpen>) {
+    self.toast_spec(level, text, open, None, None, false);
+  }
+
+  /// A plugin's toast with everything it may set: a session the toast's button brings up, how long it stays (ms),
+  /// and the attention chime
+  pub fn toast_spec(&self, level: &str, text: &str, open: Option<ToastOpen>, session: Option<String>, ttl_ms: Option<u64>, sound: bool) {
     log(&format!("toast {level}: {text}"));
     if let Some(w) = self.focused_window() {
       let mut m = json!({ "type": "toast", "level": level, "text": text });
       if let Some(o) = open {
         m["open"] = json!(o);
       }
+      if let Some(s) = session {
+        m["sessionId"] = json!(s);
+      }
+      if let Some(t) = ttl_ms {
+        m["ttlMs"] = json!(t);
+      }
       w.post(m);
+      if sound {
+        w.post(json!({ "type": "chime" }));
+      }
       return;
     }
-    self.system_notification("Acpira", text, None);
+    self.system_notification("Acpira", text, session.as_deref());
   }
 
   pub(crate) fn system_notification(&self, title: &str, body: &str, session: Option<&str>) {

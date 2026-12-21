@@ -406,6 +406,7 @@ export const ko = {
   'session.sendToPiece': '{name}(으)로 보내기',
   'session.export.textHint': '질문과 답변만 남기고 도구 호출과 생각 과정은 제외합니다',
   'session.openInEditor': '편집기 탭에서 열기',
+  'session.jump': '채팅으로 이동',
   'session.openInWindow': '새 창에서 열기',
   'session.runLocation.local': '이 컴퓨터',
   'session.runLocation.localHint': '엔진은 이 컴퓨터에서 실행되고 도구는 {host}에서 실행됩니다',

@@ -403,6 +403,7 @@ export const fr = {
   'session.sendToPiece': 'Envoyer à {name}',
   'session.export.textHint': 'Seulement les questions et les réponses, sans appels d’outils ni réflexion',
   'session.openInEditor': 'Ouvrir dans un onglet de l’éditeur',
+  'session.jump': 'Aller au chat',
   'session.openInWindow': 'Ouvrir dans une nouvelle fenêtre',
   'session.runLocation.local': 'Cet ordinateur',
   'session.runLocation.localHint': 'Le moteur tourne sur cet ordinateur et les outils sur {host}',

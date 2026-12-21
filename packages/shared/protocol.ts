@@ -327,9 +327,9 @@ export type HostMsg =
   | { type: 'pickedFolder'; path?: string }
   | { type: 'pickedFile'; path?: string }
   // The desktop shell's toast (the engine's `toast` platform request), shown in the page's own toast stack; `open` adds a
-  // button that opens that file (label already localized), `action` one that posts that shell command back. Never sent by
-  // the sidecar
-  | { type: 'toast'; level: 'info' | 'error'; text: string; open?: ToastOpen; action?: { label: string; command: ToastCommand } }
+  // button that opens that file (label already localized), `action` one that posts that shell command back, `sessionId` one
+  // that brings that session up, `ttlMs` overriding how long it stays. Never sent by the sidecar
+  | { type: 'toast'; level: 'info' | 'warning' | 'error'; text: string; open?: ToastOpen; action?: { label: string; command: ToastCommand }; sessionId?: string; ttlMs?: number }
   // The desktop shell's updater: its state, sent to each page on init and on every change. Never sent by the sidecar
   | { type: 'updateState'; state: UpdateState }
   // The desktop shell's menu bar: the page runs the command as its own shortcut would. Never sent by the sidecar

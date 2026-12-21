@@ -407,6 +407,7 @@ export const ru = {
   'session.sendToPiece': 'Отправить в {name}',
   'session.export.textHint': 'Только вопросы и ответы, без вызовов инструментов и рассуждений',
   'session.openInEditor': 'Открыть во вкладке редактора',
+  'session.jump': 'Перейти в чат',
   'session.openInWindow': 'Открыть в новом окне',
   'session.runLocation.local': 'Этот компьютер',
   'session.runLocation.localHint': 'Движок работает на этом компьютере, инструменты на {host}',

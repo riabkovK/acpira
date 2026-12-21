@@ -201,7 +201,8 @@ export function plugin(options = {}) {
       set: async list => (await request('schedules/set', { schedules: list })).schedules,
     },
     ui: {
-      toast: (text, level = 'info') => request('ui/toast', { text, level }),
+      // opts: { session } adds a button that brings that session up, ttlMs how long it stays, sound the attention chime
+      toast: (text, level = 'info', opts) => request('ui/toast', { text, level, ...(opts || {}) }),
       ask: params => request('ui/ask', params),
       // To this plugin's frames on every page, and text / attachments into the composer (parked when `session` is off-screen)
       post: message => request('ui/post', { message }),

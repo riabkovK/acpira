@@ -18,8 +18,9 @@ export interface ToastProps {
 }
 
 // A capsule floating above the bottom of the conversation flow: icon, text, undo or other actions, close. Dismisses itself
-// when time's up. The lead glyph matches the icon buttons' size, and the icon buttons sit side by side (their own hover
-// fills keep them apart)
+// when time's up. The capsule stays within the chat column's width and the text wraps over as many lines as it needs —
+// a waiting-session reminder carries a title and a detail, which one line would cut off. The lead glyph matches the icon
+// buttons' size, and the icon buttons sit side by side (their own hover fills keep them apart)
 export function Toast({ text, icon, onUndo, actions, onClose, ttl = 8000 }: ToastProps) {
   // The timer runs once per mount; a parent re-rendering with a fresh onClose must not restart it
   const close = useRef(onClose);
@@ -29,9 +30,9 @@ export function Toast({ text, icon, onUndo, actions, onClose, ttl = 8000 }: Toas
     return () => clearTimeout(t);
   }, [ttl]);
   return (
-    <div role="status" className="enter pointer-events-auto flex max-w-[calc(100%-2*var(--pad))] items-center gap-2 rounded-lg border border-line bg-bg-2 py-1 pr-1 pl-3 text-2 text-fg-1 shadow-pop">
+    <div role="status" className="enter pointer-events-auto flex max-w-[min(var(--chat-w),calc(100%-2*var(--pad)))] items-center gap-2 rounded-lg border border-line bg-bg-2 py-1 pr-1 pl-3 text-2 text-fg-1 shadow-pop">
       <span className="flex shrink-0 [&_svg]:size-icon-ctl">{icon ?? <Trash2 className="text-fg-3" strokeWidth={1.5} />}</span>
-      <span className="truncate">{text}</span>
+      <span className="min-w-0 flex-1 text-pretty break-words">{text}</span>
       <div className="ml-1 flex shrink-0 items-center gap-1">
         {actions?.filter(a => !a.icon).map(a => <Button key={a.label} variant="secondary" onClick={a.onClick}>{a.label}</Button>)}
         <div className="flex items-center">

@@ -411,6 +411,7 @@ export const zhCN = {
   'session.sendToPiece': '发送到 {name}',
   'session.export.textHint': '只保留提问和回复，不含工具调用和思考过程',
   'session.openInEditor': '在编辑器标签中打开',
+  'session.jump': '跳转到聊天',
   'session.openInWindow': '在新窗口打开',
   'session.runLocation.local': '本机',
   'session.runLocation.localHint': '引擎运行在本机，工具在 {host} 上执行',

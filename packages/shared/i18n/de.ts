@@ -405,6 +405,7 @@ export const de = {
   'session.sendToPiece': 'An {name} senden',
   'session.export.textHint': 'Nur Fragen und Antworten, ohne Tool-Aufrufe und Denkschritte',
   'session.openInEditor': 'In einem Editor-Tab öffnen',
+  'session.jump': 'Zum Chat springen',
   'session.openInWindow': 'In neuem Fenster öffnen',
   'session.runLocation.local': 'Dieser Computer',
   'session.runLocation.localHint': 'Die Engine läuft auf diesem Computer, Werkzeuge auf {host}',

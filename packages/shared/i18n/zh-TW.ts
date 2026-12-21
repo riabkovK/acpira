@@ -409,6 +409,7 @@ export const zhTW = {
   'session.sendToPiece': '傳送到 {name}',
   'session.export.textHint': '只保留提問和回覆，不含工具呼叫和思考過程',
   'session.openInEditor': '在編輯器標籤中開啟',
+  'session.jump': '跳轉到聊天',
   'session.openInWindow': '在新視窗開啟',
   'session.runLocation.local': '本機',
   'session.runLocation.localHint': '引擎執行於本機，工具在 {host} 上執行',

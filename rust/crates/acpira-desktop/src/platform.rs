@@ -42,6 +42,12 @@ pub trait Platform: Send + Sync {
   fn notification(&self, title: &str, body: &str, session_id: &str);
   /// A toast for the user: the toast stack of the page used last, a system notification while no window is open
   fn toast(&self, level: &str, text: &str, open: Option<ToastOpen>);
+  /// A plugin's toast with everything it may set: `session` gives it a button that brings that session up
+  /// (`ttl` is how long it stays, milliseconds; `sound` plays the attention chime). The default drops the extras.
+  fn toast_spec(&self, level: &str, text: &str, open: Option<ToastOpen>, session: Option<String>, ttl: Option<u64>, sound: bool) {
+    let _ = (session, ttl, sound);
+    self.toast(level, text, open);
+  }
   /// "Open in new window" (the engine's openInEditor): a chat window of its own on that session
   fn open_window(&self, session_id: Option<String>);
   /// An agent's open_browser: a loopback page in the browser panel, any other http(s) page in the system browser
@@ -74,8 +80,8 @@ pub fn handle_request(r: PlatformRequest, p: &dyn Platform) -> Result<Value, Str
       };
       open_file(&path, None, p).map(|_| Value::Null)
     }
-    PlatformRequest::Toast { level, text, open } => {
-      p.toast(&level, &text, open);
+    PlatformRequest::Toast { level, text, open, session_id, ttl_ms, sound } => {
+      p.toast_spec(&level, &text, open, session_id, ttl_ms, sound);
       Ok(Value::Null)
     }
     PlatformRequest::OpenInEditor { session_id } => {

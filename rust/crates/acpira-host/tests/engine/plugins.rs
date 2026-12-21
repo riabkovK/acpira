@@ -353,7 +353,7 @@ async fn a_plugin_starts_sessions_with_its_own_picks_and_leaves_the_user_s_alone
   let mut opts = Opts::fake(&fake);
   opts.plugin_runtime = Some(rt.clone());
   let m = Mgr::new(dir.path(), opts);
-  rt.enable(Some(acpira_host::session_manager::plugin_api::host_call(&m.m, Arc::new(|_: &str, _: &str| {}), dir.path().to_path_buf())));
+  rt.enable(Some(acpira_host::session_manager::plugin_api::host_call(&m.m, Arc::new(|_: &acpira_host::session_manager::plugin_api::ToastSpec| {}), dir.path().to_path_buf())));
   m.init().await;
   m.new_session(None).await;
   m.handle(json!({ "type": "send", "text": "hello" })).await;
@@ -416,6 +416,7 @@ rl.on('line', async line => {
   out.approve = await ask('session/act', { message: { type: 'permission', sessionId: session, blockId: 'perm-1', optionId: 'allow' } });
   out.yolo = await ask('session/act', { message: { type: 'setMode', sessionId: session, id: 'yolo' } });
   out.toast = await ask('ui/toast', { text: 'hello from a plugin', level: 'warning' });
+  out.toastFull = await ask('ui/toast', { text: 'a fuller toast', level: 'warning', session, ttlMs: 4500, sound: true });
   out.ask = await ask('ui/ask', { session, message: 'Release now?', questions: [{ id: 'ship', text: 'Ship it?', kind: 'single', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] }] });
   // A second card, answered by the process itself through `session/act`
   const second = ask('ui/ask', { session, questions: [{ id: 'again', text: 'Again?', kind: 'single', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] }] });
@@ -443,7 +444,7 @@ async fn a_plugin_reads_and_acts_on_sessions_through_the_engine_but_cannot_appro
   let m = Mgr::new(dir.path(), opts);
   let toasts = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
   let seen = toasts.clone();
-  rt.enable(Some(acpira_host::session_manager::plugin_api::host_call(&m.m, Arc::new(move |level: &str, text: &str| seen.lock().unwrap().push(format!("{level}: {text}"))), dir.path().to_path_buf())));
+  rt.enable(Some(acpira_host::session_manager::plugin_api::host_call(&m.m, Arc::new(move |spec: &acpira_host::session_manager::plugin_api::ToastSpec| seen.lock().unwrap().push(format!("{}: {}|{:?}|{:?}|{}", spec.level, spec.text, spec.session_id, spec.ttl_ms, spec.sound))), dir.path().to_path_buf())));
   m.init().await;
   m.new_session(None).await;
   m.handle(json!({ "type": "send", "text": "hello" })).await;
@@ -465,7 +466,10 @@ async fn a_plugin_reads_and_acts_on_sessions_through_the_engine_but_cannot_appro
   assert!(r["approve"]["error"].as_str().unwrap().contains("`permission` is not an action a plugin may take"), "{r}");
   // Nor may it switch the session to full access, which would answer its cards
   assert!(r["yolo"]["error"].as_str().unwrap().contains("gives the agent full access"), "{r}");
-  assert_eq!(toasts.lock().unwrap().as_slice(), ["warning: hello from a plugin"]);
+  assert_eq!(
+    toasts.lock().unwrap().as_slice(),
+    ["warning: hello from a plugin|None|None|false".to_owned(), format!("warning: a fuller toast|Some({id:?})|Some(4500)|true")]
+  );
   assert_eq!(r["ask"]["answers"]["ship"], "yes", "{r}");
   // A question card it may answer itself, though not one that is no longer open
   assert!(r["gone"]["error"].as_str().unwrap().contains("no question card `gone` is open"), "{r}");

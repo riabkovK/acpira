@@ -112,6 +112,10 @@ impl Platform for App {
     App::toast(self, level, text, open);
   }
 
+  fn toast_spec(&self, level: &str, text: &str, open: Option<ToastOpen>, session: Option<String>, ttl: Option<u64>, sound: bool) {
+    App::toast_spec(self, level, text, open, session, ttl, sound);
+  }
+
   fn open_window(&self, session_id: Option<String>) {
     let initial = Some(session_id.map(Initial::Session).unwrap_or(Initial::MostRecent));
     app().open(initial, ChatWindowOpen::default());

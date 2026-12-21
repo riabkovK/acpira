@@ -86,7 +86,7 @@ class Plugin:
             "send": lambda session_id, text: r("session/act", {"message": {"type": "send", "sessionId": session_id, "text": text}}),
         })
         self.ui = _Calls({
-            "toast": lambda text, level="info": r("ui/toast", {"text": text, "level": level}),
+            "toast": lambda text, level="info", session=None, ttl_ms=None, sound=False: r("ui/toast", {"text": text, "level": level, "session": session, "ttlMs": ttl_ms, "sound": sound}),
             "ask": lambda **params: r("ui/ask", params),
             "post": lambda message: r("ui/post", {"message": message}),
             "composer": lambda text="", replace=False, session=None, attachments=None: r("ui/composer", {
