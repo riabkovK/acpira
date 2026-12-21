@@ -45,3 +45,6 @@ mod session_library;
 mod session_manager;
 mod store;
 mod subagents;
+// A live serve engine with two windows on its socket, like the machine-engine tests
+#[cfg(unix)]
+mod toast;

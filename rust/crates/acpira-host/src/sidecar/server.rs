@@ -23,7 +23,7 @@ use tokio::sync::mpsc;
 
 use acpira_shared::protocol::HostMsg;
 use acpira_shared::remote::InboundPeer;
-use acpira_shared::sidecar::{Hello, PlatformEvent, SIDECAR_PROTOCOL_MIN, SIDECAR_PROTOCOL_VERSION, ShellMsg, SidecarInfo, SidecarMsg};
+use acpira_shared::sidecar::{Hello, PlatformEvent, PlatformRequest, SIDECAR_PROTOCOL_MIN, SIDECAR_PROTOCOL_VERSION, ShellMsg, SidecarInfo, SidecarMsg};
 
 use super::platform::SidecarPlatform;
 use crate::bridge_core::BridgeCore;
@@ -612,6 +612,39 @@ impl Engine {
       let engine = weak.upgrade()?;
       if engine.closing.load(Ordering::Acquire) {
         return None;
+      }
+      // A toast is a reminder meant to find the user wherever their focus is: every connected window gets
+      // it, not only the active one. A session waiting here must reach the user even while they work in
+      // another shell (an IDE) that shares this engine; routing only to the active wire hid the plate
+      // whenever the focus sat elsewhere. With no window connected, the old fallback stands: the newest peer
+      if matches!(&m, SidecarMsg::PlatformRequest { request: PlatformRequest::Toast { .. }, request_id: None }) {
+        let windows: Vec<(u64, WireOut)> = {
+          let inner = engine.inner.lock();
+          inner.wires.iter().filter(|(id, _)| !inner.peers.contains(id)).map(|(id, w)| (*id, w.clone())).collect()
+        };
+        if windows.is_empty() {
+          // No window is connected: the old fallback stands, the newest peer carries the toast
+          let peer = {
+            let inner = engine.inner.lock();
+            inner.peers.iter().next_back().copied().and_then(|id| inner.wires.get(&id).map(|w| (id, w.clone())))
+          };
+          if let Some((id, w)) = peer
+            && !w.closed.load(Ordering::Acquire)
+          {
+            write(&w.out, &m);
+            return Some(id);
+          }
+          return None;
+        }
+        let mut sent: Option<u64> = None;
+        for (id, w) in windows {
+          if w.closed.load(Ordering::Acquire) {
+            continue;
+          }
+          write(&w.out, &m);
+          sent = sent.or(Some(id));
+        }
+        return sent;
       }
       let (id, w) = {
         let inner = engine.inner.lock();
