@@ -195,20 +195,31 @@ pub(super) fn round_mode(persona: RelayMode, asked: Option<&str>, caller: impl F
 }
 
 /// The caller's current access, for an inherit persona: a summoned caller's own round mode; the root's mode by id (a
-/// read-only one of `agent`, the root's CLI, a full-access one by id or `_meta.kind`, yolo included) — anything else, or
-/// no mode at all, is work
+/// read-only one of `agent`, the root's CLI, a full-access one by id or `_meta.kind`, yolo included) or its approval
+/// select at full — the built-in agent's "Full access" lives in that select, not in a mode, and `relay_approval`
+/// already reads it for sidekick rounds — anything else, or no mode at all, is work
 pub(super) fn caller_access(c: &Core, agent: &str, caller: Option<&str>) -> RelayMode {
   if let Some(th) = caller {
     return c.tree.relay_latest(th).map(|r| r.harness.mode).filter(|m| *m != RelayMode::Inherit).unwrap_or(RelayMode::Consult);
   }
   let controls = &c.state.controls;
-  if c.perms.auto_approve || crate::acp::session::controls::in_full_access(controls) || crate::acp::session::AcpSession::access_native_full(c) {
+  if c.perms.auto_approve || crate::acp::session::controls::in_full_access(controls) || crate::acp::session::AcpSession::access_native_full(c) || root_approval_at_full(&controls.options) {
     RelayMode::Bypass
   } else if controls.mode_id.as_deref().is_some_and(|m| is_read_only(agent, m)) {
     RelayMode::Consult
   } else {
     RelayMode::Work
   }
+}
+
+/// The root's approval select at full access: the built-in agent's "Full access" is its `approval` config option, not a
+/// mode, so the mode checks in `caller_access` cannot see it and an inherit persona summoned without a mode would land
+/// in `work` out of a session that runs without cards — interrupting the user with its permission requests
+fn root_approval_at_full(options: &[ConfigControl]) -> bool {
+  options
+    .iter()
+    .find(|o| o.id == acpira_agent::acp::APPROVAL)
+    .is_some_and(|o| o.value.as_deref() == Some(acpira_agent::permission::Approval::Full.id()))
 }
 
 /// The model and reasoning effort the session runs, by their option names
@@ -424,5 +435,26 @@ pub(super) async fn relay_mode(proc: &AgentProcess, sid: &str, opened: &mut Valu
       notes.push(format!("switching {agent} to its {want} mode was refused ({e})"));
       false
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn a_root_at_full_approval_lends_bypass() {
+    let approval = |value: Option<&str>| ConfigControl {
+      id: acpira_agent::acp::APPROVAL.to_owned(),
+      value: value.map(str::to_owned),
+      ..Default::default()
+    };
+    // The built-in agent's "Full access": its approval select, not a mode
+    assert!(root_approval_at_full(&[approval(Some("full"))]));
+    assert!(!root_approval_at_full(&[approval(Some("ask"))]));
+    assert!(!root_approval_at_full(&[approval(Some("auto-edit"))]));
+    // A pick in flight (no value yet) or a root without the select at all: the mode checks decide, as before
+    assert!(!root_approval_at_full(&[approval(None)]));
+    assert!(!root_approval_at_full(&[]));
   }
 }
